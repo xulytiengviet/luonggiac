@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CVNSS4.0 Angular Geometry Lab</title>
+<style>
+
+:root{
+  --bg:#050a13;--bg2:#08111f;--panel:#0b1525;--panel2:#0e1b2f;--line:#1f3150;
+  --text:#eef6ff;--muted:#8192ad;--cyan:#18ddff;--cyan2:#64f4ff;--violet:#7d6cff;
+  --orange:#ff8b22;--green:#43f0bd;--red:#ff6377;--yellow:#ffd76b;--shadow:0 20px 55px rgba(0,0,0,.34)
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 18% 0%,#0d2441 0,transparent 30%),linear-gradient(180deg,#050a13,#07101d 55%,#050a13);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{width:min(1680px,100%);margin:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.topbar,.panel,.pipeline,.metric-card,.signal-card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,28,48,.98),rgba(8,18,32,.98));box-shadow:var(--shadow)}
+.topbar{min-height:68px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:1000;font-size:19px;color:#00121a;background:linear-gradient(135deg,var(--cyan2),#6d7bff);box-shadow:0 0 28px rgba(24,221,255,.22)}
+.title{font-size:15px;font-weight:950;letter-spacing:.2px}.title span{color:var(--cyan)}
+.subtitle{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:920px}
+.header-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn{height:34px;border-radius:8px;border:1px solid #304566;background:#0b1728;color:#c9d9f0;padding:0 11px;font-weight:800;font-size:11px;transition:.18s ease}
+.btn:hover{transform:translateY(-1px);border-color:#5579a9;background:#10213a}.btn.primary{color:#03141a;background:linear-gradient(135deg,var(--cyan),#73f4ff);border:none}.btn.violet{background:linear-gradient(135deg,#5849e7,#826dff);color:white;border:none}.btn.orange{background:linear-gradient(135deg,#e66d08,#ff9a28);color:#1b0d00;border:none}.btn.danger{border-color:#613245;color:#ff9bad}
+.pipeline{border-radius:13px;padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.stage{position:relative;min-height:74px;border:1px solid #20324f;border-radius:9px;background:#0a1525;padding:9px 10px;overflow:hidden}
+.stage::after{content:'→';position:absolute;right:-8px;top:27px;color:#536683;font-weight:1000;z-index:2}.stage:last-child::after{display:none}
+.stage .n{font-size:9px;color:#5f7495;font-weight:950;text-transform:uppercase;letter-spacing:.8px}.stage .name{font-size:11px;font-weight:950;margin-top:4px;color:#afbed4}.stage .value{font-size:10px;color:var(--cyan2);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage.active{border-color:#31dff9;box-shadow:0 0 0 1px rgba(24,221,255,.12),0 0 24px rgba(24,221,255,.11)}
+.workspace{display:grid;grid-template-columns:335px minmax(520px,1.25fr) 390px;gap:10px;align-items:stretch}
+.panel{border-radius:13px;overflow:hidden}.panel-head{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 11px;border-bottom:1px solid #1b2b44;color:#9eb0c9;font-size:10px;font-weight:950;text-transform:uppercase;letter-spacing:.65px}.panel-body{padding:11px}
+.label{display:flex;justify-content:space-between;gap:8px;color:#91a2bc;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.45px;margin:10px 0 6px}.label:first-child{margin-top:0}.mini{font-size:9px;color:#60738f;text-transform:none;letter-spacing:0;font-weight:700}
+textarea{width:100%;min-height:84px;resize:vertical;border-radius:9px;border:1px solid #263a59;background:#071322;color:#eaf6ff;padding:10px 11px;outline:none;line-height:1.5;font-size:12px}.compare-text{min-height:66px}textarea:focus{border-color:#3f93ba;box-shadow:0 0 0 3px rgba(24,221,255,.06)}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row .btn{flex:1}.check-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.check{display:flex;align-items:center;gap:7px;border:1px solid #20324d;background:#0a1626;border-radius:8px;padding:8px;color:#8799b4;font-size:10px}.check input{accent-color:#25dfff}
+.speed{margin-top:10px;border:1px solid #20324e;border-radius:9px;background:#091524;padding:9px}.speed-top{display:flex;justify-content:space-between;color:#8496b0;font-size:9px;font-weight:850}.speed input{width:100%;accent-color:#6d62ff;margin-top:6px}
+.converter-info{margin-top:10px;padding:9px;border:1px solid #20314b;border-radius:9px;background:#081321;color:#6f829f;font-size:9px;line-height:1.55}.converter-info b{color:#9eb2d0}
+.canvas-panel{display:grid;grid-template-rows:auto minmax(500px,1fr) auto}.canvas-wrap{position:relative;min-height:520px;background:radial-gradient(circle at 50% 47%,rgba(24,221,255,.075),transparent 30%),linear-gradient(180deg,#071321,#050f1b);overflow:hidden}.canvas-wrap canvas{width:100%;height:100%;display:block;touch-action:none}.formula{position:absolute;left:12px;top:11px;padding:7px 9px;border-radius:8px;border:1px solid #203653;background:rgba(5,14,25,.83);backdrop-filter:blur(8px);font-size:10px;color:#7f94b3}.formula b{color:#73eaff}.hover-tip{position:absolute;pointer-events:none;display:none;padding:7px 9px;border-radius:7px;border:1px solid #325070;background:#071524;color:#d5e8ff;font-size:9px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.token-strip{height:70px;border-top:1px solid #1b2b44;background:#091523;display:flex;gap:5px;align-items:center;padding:8px;overflow:auto}.token{flex:0 0 auto;min-width:42px;height:49px;border:1px solid #263955;background:#0c1a2c;border-radius:8px;display:grid;place-items:center;color:#b7c8df;font-size:10px;cursor:pointer;position:relative}.token b{font-size:13px;color:#eaf8ff}.token em{font-style:normal;font-size:8px;color:#60748e}.token.active{border-color:var(--cyan);box-shadow:0 0 18px rgba(24,221,255,.16);background:#0d2535}.token.space b{color:#ffc768}
+.live-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.live-card{border:1px solid #20324e;background:#091524;border-radius:9px;padding:9px;min-height:62px}.live-card .k{font-size:8px;color:#657b9b;text-transform:uppercase;font-weight:950}.live-card .v{font-size:12px;color:#dbeeff;font-weight:850;margin-top:5px;word-break:break-all}.live-card .v.cyan{color:var(--cyan2)}.live-card .v.green{color:var(--green)}.live-card .v.orange{color:#ffad62}
+.signal-card{border-radius:10px;padding:9px;margin-top:8px}.signal-title{display:flex;justify-content:space-between;color:#879ab7;font-size:9px;font-weight:900;text-transform:uppercase}.lamps{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.lamp{height:48px;border:1px solid #293c57;border-radius:9px;display:grid;place-items:center;font-size:22px;font-weight:1000;background:#091522;color:#52637c;transition:.08s}.lamp.dot.on{background:#123949;color:#6ef3ff;box-shadow:inset 0 0 22px rgba(24,221,255,.25),0 0 24px rgba(24,221,255,.2)}.lamp.dash.on{background:#4a2b13;color:#ffd094;box-shadow:inset 0 0 22px rgba(255,139,34,.25),0 0 24px rgba(255,139,34,.2)}
+.morse-live{margin-top:8px;min-height:34px;border:1px solid #21334e;border-radius:8px;background:#06111e;padding:8px;color:#b5c9e3;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;letter-spacing:2px;word-break:break-all}
+.compare-results{margin-top:9px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.compare-metric{border:1px solid #20314d;border-radius:8px;background:#081421;padding:8px;text-align:center}.compare-metric .k{font-size:7px;color:#677b98;text-transform:uppercase;font-weight:900}.compare-metric .v{font-size:12px;color:#aeefff;font-weight:950;margin-top:4px}
+.dashboard{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.metric-card{border-radius:10px;padding:10px;min-height:78px}.metric-card .k{font-size:8px;color:#6d809d;text-transform:uppercase;font-weight:950}.metric-card .v{font-size:16px;color:#dff8ff;font-weight:950;margin-top:6px}.metric-card .s{font-size:8px;color:#64748d;margin-top:3px}.metric-card.cyan .v{color:var(--cyan2)}.metric-card.violet .v{color:#b9acff}.metric-card.green .v{color:var(--green)}.metric-card.orange .v{color:#ffae67}
+.lower{display:grid;grid-template-columns:minmax(420px,.95fr) minmax(520px,1.3fr);gap:10px}.stack{display:flex;flex-direction:column;gap:10px}.codebook{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;max-height:270px;overflow:auto}.code-chip{border:1px solid #223650;background:#081522;border-radius:8px;padding:7px}.code-chip b{color:#e8f6ff;font-size:11px}.code-chip span{display:block;color:#70e5ff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:9px;margin-top:3px;word-break:break-all}.code-chip small{color:#60738e;font-size:8px}
+.bitstream{max-height:145px;overflow:auto;border:1px solid #21334e;border-radius:8px;background:#06111e;padding:10px;color:#72e9ff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;line-height:1.55;word-break:break-all}.tree-wrap{overflow:auto;max-height:520px;border:1px solid #1d304b;border-radius:9px;background:#06111e}.tree-wrap svg{display:block;min-width:100%}
+.vector-wrap{overflow:auto;max-height:480px;border:1px solid #1d304a;border-radius:9px}.vector-table{width:100%;border-collapse:collapse;font-size:9px;white-space:nowrap}.vector-table th{position:sticky;top:0;background:#102039;color:#8da4c5;text-align:left;padding:7px;border-bottom:1px solid #29405f;z-index:1}.vector-table td{padding:6px 7px;border-bottom:1px solid #162840;color:#a9bad0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.vector-table tr:hover td{background:#0d1a2c;color:#e3f3ff}
+.ir-preview{max-height:220px;overflow:auto;border:1px solid #1d304b;border-radius:9px;background:#05101c;padding:10px;color:#7790ad;font-size:9px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.status{min-height:36px;border:1px solid #1d2e47;border-radius:10px;background:#071421;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 11px;color:#687b98;font-size:9px}.status b{color:#9db5d2}.kbd{padding:2px 5px;border:1px solid #314664;border-radius:5px;background:#0c1a2b;color:#adc0d8}
+.badge{display:inline-flex;align-items:center;gap:5px;border:1px solid #28405e;border-radius:999px;background:#0b192a;padding:4px 7px;color:#8ea4c2;font-size:8px;font-weight:850}.badge.ok{border-color:#1f684f;color:#76f1c5}.badge.warn{border-color:#6c4a22;color:#ffbd7d}
+@media(max-width:1250px){.workspace{grid-template-columns:310px 1fr}.inspector{grid-column:1/-1}.dashboard{grid-template-columns:repeat(3,1fr)}.lower{grid-template-columns:1fr}}
+@media(max-width:820px){.app{padding:6px}.topbar{align-items:flex-start}.header-actions{display:none}.subtitle{max-width:340px}.pipeline{grid-template-columns:repeat(2,1fr)}.stage::after{display:none}.workspace{grid-template-columns:1fr}.dashboard{grid-template-columns:repeat(2,1fr)}.canvas-wrap{min-height:460px}.lower{grid-template-columns:1fr}.compare-results{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">θ</div>
+      <div>
+        <div class="title"><span>CVNSS4.0</span> Angular Geometry Lab · Base27 · Morse · Huffman · Vector IR</div>
+        <div class="subtitle">Biến chuỗi tiếng Việt tuyến tính thành quỹ đạo hình học có thể đo, so sánh, tính khoảng cách, phát tín hiệu và vector hóa.</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn primary" id="analyzeBtn">⚙ Phân tích</button>
+      <button class="btn violet" id="playBtn">▶ Phát quỹ đạo</button>
+      <button class="btn danger" id="stopBtn">■ Dừng</button>
+      <button class="btn" id="exportJson">↓ IR JSON</button>
+      <button class="btn" id="exportCsv">↓ Vector CSV</button>
+    </div>
+  </header>
+
+  <section class="pipeline">
+    <div class="stage"><div class="n">01 · nguồn</div><div class="name">TIẾNG VIỆT GỐC</div><div class="value">—</div></div>
+    <div class="stage"><div class="n">02 · cấu trúc</div><div class="name">CVNSS4.0</div><div class="value">—</div></div>
+    <div class="stage"><div class="n">03 · rời rạc</div><div class="name">BASE27 · 0…26</div><div class="value">—</div></div>
+    <div class="stage"><div class="n">04 · hình học</div><div class="name">KHÔNG GIAN LƯỢNG GIÁC</div><div class="value">—</div></div>
+    <div class="stage"><div class="n">05 · tín hiệu / cây</div><div class="name">MORSE · HUFFMAN</div><div class="value">—</div></div>
+    <div class="stage"><div class="n">06 · đầu ra</div><div class="name">LIGHT · AUDIO · BIT · VECTOR · IR</div><div class="value">—</div></div>
+  </section>
+
+  <section class="workspace">
+    <aside class="panel controls">
+      <div class="panel-head"><span>◈ Nguồn & điều khiển</span><span id="rtBadge" class="badge">Round-trip</span></div>
+      <div class="panel-body">
+        <div class="label"><span>Chuỗi A · nguồn chính</span><span class="mini">Tiếng Việt Unicode NFC</span></div>
+        <textarea id="inputA">Tôi yêu Việt Nam</textarea>
+        <div class="label"><span>Chuỗi B · để so sánh</span><span class="mini">Tùy chọn</span></div>
+        <textarea id="inputB" class="compare-text">Tôi yêu tiếng Việt</textarea>
+        <div class="row" style="margin-top:9px">
+          <button class="btn primary" id="analyzeBtn2" onclick="document.getElementById('analyzeBtn').click()">Phân tích lại</button>
+          <button class="btn violet" onclick="document.getElementById('playBtn').click()">Phát</button>
+        </div>
+        <div class="check-row">
+          <label class="check"><input type="checkbox" id="showLabels" checked> 27 nhãn</label>
+          <label class="check"><input type="checkbox" id="showCompare" checked> Quỹ đạo B</label>
+          <label class="check"><input type="checkbox" id="showChords" checked> Nối đường đi</label>
+          <label class="check"><input type="checkbox" checked disabled> Chuẩn 27 trạng thái</label>
+        </div>
+        <div class="speed">
+          <div class="speed-top"><span>Tốc độ tín hiệu</span><b id="speedValue">1.00×</b></div>
+          <input id="speedRange" type="range" min="0.5" max="2.5" value="1" step="0.05">
+        </div>
+        <div class="converter-info">
+          <b>CVNSS Converter:</b> <span id="converterVersion"></span><br>
+          <b>Rule set:</b> <span id="converterRules"></span><br>
+          <b>Base27:</b> SPACE=0 · A=1 … Z=26<br>
+          <b>Góc:</b> θ<sub>k</sub>=2πk/27 · Δθ=13.333…°
+        </div>
+        <script>window.addEventListener('DOMContentLoaded',()=>{document.getElementById('converterVersion').textContent=CVNSSConverter.VERSION;document.getElementById('converterRules').textContent=CVNSSConverter.RULESET})</script>
+      </div>
+    </aside>
+
+    <main class="panel canvas-panel">
+      <div class="panel-head"><span>◎ Không gian lượng giác Base27 · quỹ đạo token</span><span>Chuỗi A: cyan · Chuỗi B: violet</span></div>
+      <div class="canvas-wrap">
+        <canvas id="circleCanvas"></canvas>
+        <div class="formula"><b>θ<sub>k</sub> = 2πk / 27</b> · k ∈ {0,…,26} · z<sub>k</sub>=cosθ+i·sinθ</div>
+        <div id="hoverTip" class="hover-tip"></div>
+      </div>
+      <div id="tokenStrip" class="token-strip"></div>
+    </main>
+
+    <aside class="panel inspector">
+      <div class="panel-head"><span>⌁ Token / tín hiệu đang quan sát</span><span class="badge ok">LIVE</span></div>
+      <div class="panel-body">
+        <div class="live-grid">
+          <div class="live-card"><div class="k">CVNSS4.0</div><div class="v cyan" id="cvnssLive">—</div></div>
+          <div class="live-card"><div class="k">Base27 token</div><div class="v" id="base27Live">—</div></div>
+          <div class="live-card"><div class="k">Góc θ</div><div class="v cyan" id="angleLive">—</div></div>
+          <div class="live-card"><div class="k">Tọa độ (x,y)</div><div class="v green" id="coordLive">—</div></div>
+          <div class="live-card"><div class="k">Morse</div><div class="v orange" id="morseLive">—</div></div>
+          <div class="live-card"><div class="k">Huffman code</div><div class="v" id="huffLive">—</div></div>
+          <div class="live-card"><div class="k">Δθ ngắn nhất</div><div class="v cyan" id="deltaLive">—</div></div>
+          <div class="live-card"><div class="k">Tổng hành trình góc</div><div class="v green" id="pathLive">—</div></div>
+        </div>
+        <div class="signal-card">
+          <div class="signal-title"><span>Ánh sáng · Âm thanh Morse</span><span id="morseSignal">—</span></div>
+          <div class="lamps"><div class="lamp dot" id="lampDot">·</div><div class="lamp dash" id="lampDash">—</div></div>
+          <div class="morse-live">DOT = 1 đơn vị thời gian · DASH = 3 đơn vị · tần số âm thanh biến thiên theo id Base27.</div>
+        </div>
+        <div class="label"><span>So sánh hình học A ↔ B</span><span class="mini">Vector · DTW · tập token</span></div>
+        <div class="compare-results">
+          <div class="compare-metric"><div class="k">Cosine vector</div><div class="v" id="compareCos">—</div></div>
+          <div class="compare-metric"><div class="k">Angular DTW</div><div class="v" id="compareDtw">—</div></div>
+          <div class="compare-metric"><div class="k">Jaccard token</div><div class="v" id="compareJac">—</div></div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="dashboard">
+    <div class="metric-card cyan"><div class="k">Số token</div><div class="v" id="mTokens">—</div><div class="s">Độ dài chuỗi Base27</div></div>
+    <div class="metric-card violet"><div class="k">Token duy nhất</div><div class="v" id="mUnique">—</div><div class="s">Kích thước alphabet thực dùng</div></div>
+    <div class="metric-card green"><div class="k">Resultant R</div><div class="v" id="mR">—</div><div class="s">Độ tập trung trên vòng tròn</div></div>
+    <div class="metric-card cyan"><div class="k">Circular mean</div><div class="v" id="mMean">—</div><div class="s">Hướng trung bình vector</div></div>
+    <div class="metric-card orange"><div class="k">Angular path</div><div class="v" id="mPath">—</div><div class="s">Σ |Δθ ngắn nhất|</div></div>
+    <div class="metric-card"><div class="k">Entropy</div><div class="v" id="mEntropy">—</div><div class="s">Shannon H(X)</div></div>
+    <div class="metric-card cyan"><div class="k">Huffman avg.</div><div class="v" id="mHuff">—</div><div class="s">Bit trên token</div></div>
+    <div class="metric-card green"><div class="k">Tiết kiệm vs 5-bit</div><div class="v" id="mSave">—</div><div class="s">So với mã cố định Base27</div></div>
+    <div class="metric-card violet"><div class="k">Chord path</div><div class="v" id="mChord">—</div><div class="s">Tổng khoảng cách dây cung</div></div>
+    <div class="metric-card orange"><div class="k">Circular variance</div><div class="v" id="mVar">—</div><div class="s">1 − R</div></div>
+    <div class="metric-card"><div class="k">Fixed baseline</div><div class="v" id="mFixed">—</div><div class="s">5 bit/token</div></div>
+    <div class="metric-card"><div class="k">Huffman stream</div><div class="v" id="mBits">—</div><div class="s">Bitstream thực tế</div></div>
+  </section>
+
+  <section class="lower">
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-head"><span>⌘ Huffman codebook · bitstream</span><span class="badge">dynamic per sequence A</span></div>
+        <div class="panel-body">
+          <div id="codebook" class="codebook"></div>
+          <div class="label"><span>Bitstream</span><span class="mini">Ghép code theo thứ tự token</span></div>
+          <div id="bitstream" class="bitstream">—</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span>◫ CVNSS4.0 Angular IR · JSON preview</span><span class="badge">schema 1.0</span></div>
+        <div class="panel-body"><pre id="irPreview" class="ir-preview">—</pre></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-head"><span>♢ Cây Huffman động</span><span>0 = nhánh trái · 1 = nhánh phải</span></div>
+        <div class="panel-body"><div class="tree-wrap" id="huffmanTree"></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span>▦ Vector IR theo token</span><span>id · θ · (cosθ,sinθ) · Δθ · path · Morse · Huffman</span></div>
+        <div class="panel-body">
+          <div class="vector-wrap"><table class="vector-table"><thead><tr><th>#</th><th>symbol</th><th>id</th><th>θ°</th><th>θ rad</th><th>x</th><th>y</th><th>Δθ°</th><th>Σ arc°</th><th>Morse</th><th>Huffman</th></tr></thead><tbody id="vectorBody"></tbody></table></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <footer class="status">
+    <span id="statusText"><b>Sẵn sàng.</b></span>
+    <span><span class="kbd">Space</span> phát/dừng · <span class="kbd">← →</span> duyệt token · <span class="kbd">R</span> phân tích lại</span>
+  </footer>
+</div>
+<script>
+const CVNSSConverter=(function(){"use strict";const VERSION="4.1.0-pro";const RULESET="CVNSS4.0 official formula + 56-rime patch + GI/i reverse fix";const consonants={cqn:["ngh","ng","ch","gh","kh","nh","ph","th","tr","gi","qu","b","k","d","đ","g","h","c","l","m","n","r","s","t","v","x"],cvn:["w","w","ch","g","k","nh","f","th","tr","j","q","b","c","z","d","g","h","c","l","m","n","r","s","t","v","x"]};const vowels={cqn:["a","à","ả","ã","á","ạ","oa","òa","ỏa","õa","óa","ọa","oà","oả","oã","oá","oạ","oác","oạc","oách","oạch","oai","oài","oải","oãi","oái","oại","oao","oào","oảo","oão","oáo","oạo","oáp","oạp","oát","oạt","oắt","oặt","oắc","oặc","oăn","oằn","oẳn","oẵn","oắn","oặn","oăm","oằm","oẳm","oẵm","oắm","oặm","oăng","oằng","oẳng","oẵng","oắng","oặng","oay","oày","oảy","oãy","oáy","oạy","ác","ạc","ách","ạch","ai","ài","ải","ãi","ái","ại","am","àm","ảm","ãm","ám","ạm","an","àn","ản","ãn","án","ạn","oan","oàn","oản","oãn","oán","oạn","oanh","oành","oảnh","oãnh","oánh","oạnh","ang","àng","ảng","ãng","áng","ạng","oang","oàng","oảng","oãng","oáng","oạng","anh","ành","ảnh","ãnh","ánh","ạnh","ao","ào","ảo","ão","áo","ạo","áp","ạp","át","ạt","au","àu","ảu","áu","ạu","ay","ày","ảy","ãy","áy","ạy","ắc","ặc","ăm","ằm","ẳm","ẵm","ắm","ặm","ăn","ằn","ẳn","ẵn","ắn","ặn","ăng","ằng","ẳng","ẵng","ắng","ặng","ắp","ặp","ắt","ặt","ấc","ậc","âm","ầm","ẩm","ẫm","ấm","ậm","ân","ần","ẩn","ẫn","ấn","ận","âng","ầng","ẩng","ẫng","ấng","ậng","uân","uần","uẩn","uẫn","uấn","uận","uâng","uầng","uẩng","uẫng","uấng","uậng","ấp","ập","ất","ật","uất","uật","âu","ầu","ẩu","ẫu","ấu","ậu","ây","ầy","ẩy","ẫy","ấy","ậy","uây","uầy","uẩy","uẫy","uấy","uậy","e","è","ẻ","ẽ","é","ẹ","oe","òe","ỏe","õe","óe","ọe","éc","ẹc","em","èm","ẻm","ẽm","ém","ẹm","en","èn","ẻn","ẽn","én","ẹn","oen","oèn","oẻn","oẽn","oén","oẹn","eng","èng","ẻng","ẽng","éng","ẹng","eo","èo","ẻo","ẽo","éo","ẹo","oeo","oèo","oẻo","oẽo","oéo","oẹo","ép","ẹp","ét","ẹt","oét","oẹt","ê","ề","ể","ễ","ế","ệ","uê","uề","uể","uễ","uế","uệ","ếch","ệch","uếch","uệch","êm","ềm","ểm","ễm","ếm","ệm","ên","ền","ển","ễn","ến","ện","ênh","ềnh","ểnh","ễnh","ếnh","ệnh","uênh","uềnh","uểnh","uễnh","uếnh","uệnh","ếp","ệp","ết","ệt","êu","ều","ểu","ễu","ếu","ệu","i","ì","ỉ","ĩ","í","ị","uy","ùy","ủy","ũy","úy","ụy","uỳ","uỷ","uỹ","uý","uỵ","ia","ìa","ỉa","ĩa","ía","ịa","uya","íc","ích","ịch","uých","uỵch","iếc","iệc","iêm","iềm","iểm","iễm","iếm","iệm","iên","iền","iển","iễn","iến","iện","uyên","uyền","uyển","uyễn","uyến","uyện","iêng","iềng","iểng","iễng","iếng","iệng","iếp","iệp","iết","iệt","uyết","uyệt","iêu","iều","iểu","iễu","iếu","iệu","yêt","yệt","yên","yền","yển","yễn","yến","yện","yêm","yềm","yểm","yễm","yếm","yệm","yêng","yềng","yểng","yễng","yếng","yệnh","yêu","yều","yểu","yễu","yếu","yệu","im","ìm","ỉm","ĩm","ím","ịm","in","ìn","ỉn","ĩn","ín","ịn","inh","ình","ỉnh","ĩnh","ính","ịnh","uynh","uỳnh","uỷnh","uỹnh","uýnh","uỵnh","íp","ịp","uýp","uỵp","ít","ịt","uýt","uỵt","iu","ìu","ỉu","ĩu","íu","ịu","uyu","uỳu","uỷu","uỹu","uýu","uỵu","uỳn","uỷn","uỹn","uýn","uỵn","o","ò","ỏ","õ","ó","ọ","óc","ọc","oi","òi","ỏi","õi","ói","ọi","om","òm","ỏm","õm","óm","ọm","on","òn","ỏn","õn","ón","ọn","ong","òng","ỏng","õng","óng","ọng","oóc","oong","oòng","oỏng","oõng","oóng","oòng","oọng","óp","ọp","ót","ọt","ô","ồ","ổ","ỗ","ố","ộ","ốc","ộc","ôi","ồi","ổi","ỗi","ối","ội","ôm","ồm","ổm","ỗm","ốm","ộm","ôn","ồn","ổn","ỗn","ốn","ộn","ông","ồng","ổng","ỗng","ống","ộng","ốp","ộp","ốt","ột","ơ","ờ","ở","ỡ","ớ","ợ","ơi","ời","ởi","ỡi","ới","ợi","ơm","ờm","ởm","ỡm","ớm","ợm","ơn","ờn","ởn","ỡn","ớn","ợn","ơng","ờng","ởng","ỡng","ớng","ợng","ớp","ợp","ớt","ợt","u","ù","ủ","ũ","ú","ụ","ua","ùa","ủa","ũa","úa","ụa","úc","ục","ui","ùi","ủi","ũi","úi","ụi","um","ùm","ủm","ũm","úm","ụm","un","ùn","ủn","ũn","ún","ụn","ung","ùng","ủng","ũng","úng","ụng","uơ","uờ","uở","uỡ","uớ","uợ","uơn","uờn","uởn","uỡn","uớn","uợn","uớt","uợt","uốc","uộc","uôi","uồi","uổi","uỗi","uối","uội","uôm","uồm","uổm","uỗm","uốm","uộm","uôn","uồn","uổn","uỗn","uốn","uộn","uông","uồng","uổng","uỗng","uống","uộng","uốt","uột","uốp","uộp","úp","ụp","út","ụt","ư","ừ","ử","ữ","ứ","ự","ưa","ừa","ửa","ữa","ứa","ựa","ức","ực","ưi","ừi","ửi","ữi","ứi","ựi","ưm","ừm","ửm","ữm","ứm","ựm","ưn","ừn","ửn","ữn","ứn","ựn","ưng","ừng","ửng","ững","ứng","ựng","ước","ược","ươi","ười","ưởi","ưỡi","ưới","ượi","ươm","ườm","ưởm","ưỡm","ướm","ượm","ươn","ườn","ưởn","ưỡn","ướn","ượn","ương","ường","ưởng","ưỡng","ướng","ượng","ướp","ượp","ướt","ượt","ươu","ườu","ưởu","ưỡu","ướu","ượu","ứt","ựt","ưu","ừu","ửu","ữu","ứu","ựu","y","ỳ","ỷ","ỹ","ý","ỵ","ỳa","ỷa","ỹa","ýa","ỵa"],cvn:["a","al","az","as","aj","ar","oa","oal","oaz","oas","oaj","oar","oal","oaz","oas","oaj","oar","osj","osr","oakj","oakr","ojp","ojl","ojz","ojs","ojj","ojr","owp","owl","owz","ows","owj","owr","ofj","ofr","odj","odr","adx","adh","asx","ash","alo","alk","alv","alw","alx","alh","avo","avk","avv","avw","avx","avh","azo","azk","azv","azw","azx","azh","ajp","ajl","ajz","ajs","ajj","ajr","ac","acr","akj","akr","ai","ail","aiz","ais","aij","air","am","aml","amz","ams","amj","amr","an","anl","anz","ans","anj","anr","olp","oll","olz","ols","olj","olr","oahp","oahl","oahz","oahs","oahj","oahr","agp","agl","agz","ags","agj","agr","ozp","ozl","ozz","ozs","ozj","ozr","ahp","ahl","ahz","ahs","ahj","ahr","ao","aol","aoz","aos","aoj","aor","ap","apr","at","atr","au","aul","auz","auj","aur","ay","ayl","ayz","ays","ayj","ayr","acx","ach","amo","amk","amv","amw","amx","amh","ano","ank","anv","anw","anx","anh","ago","agk","agv","agw","agx","agh","apx","aph","atx","ath","acb","acf","amy","amd","amq","amg","amb","amf","any","and","anq","ang","anb","anf","agy","agd","agq","agg","agb","agf","aly","ald","alq","alg","alb","alf","azy","azd","azq","azg","azb","azf","apb","apf","atb","atf","adb","adf","auy","aud","auq","aug","aub","auf","ayy","ayd","ayq","ayg","ayb","ayf","ajy","ajd","ajq","ajg","ajb","ajf","e","el","ez","es","ej","er","oe","oel","oez","oes","oej","oer","ec","ecr","em","eml","emz","ems","emj","emr","en","enl","enz","ens","enj","enr","elp","ell","elz","els","elj","elr","egp","egl","egz","egs","egj","egr","eo","eol","eoz","eos","eoj","eor","ewp","ewl","ewz","ews","ewj","ewr","ep","epr","et","etr","edj","edr","ey","ed","eq","eg","eb","ef","uey","ued","ueq","ueg","ueb","uef","ekb","ekf","uekb","uekf","emy","emd","emq","emg","emb","emf","eny","end","enq","eng","enb","enf","ehy","ehd","ehq","ehg","ehb","ehf","uehy","uehd","uehq","uehg","uehb","uehf","epb","epf","etb","etf","euy","eud","euq","eug","eub","euf","i","il","iz","is","ij","ir","y","yl","yz","ys","yj","yr","yl","yz","ys","yj","yr","ia","ial","iaz","ias","iaj","iar","ya","ic","ikj","ikr","ykj","ykr","isb","isf","ivy","ivd","ivq","ivg","ivb","ivf","ily","ild","ilq","ilg","ilb","ilf","yly","yld","ylq","ylg","ylb","ylf","izy","izd","izq","izg","izb","izf","ifb","iff","idb","idf","ydb","ydf","iwy","iwd","iwq","iwg","iwb","iwf","idb","idf","ily","ild","ilq","ilg","ilb","ilf","ivy","ivd","ivq","ivg","ivb","ivf","izy","izd","izq","izg","izb","izf","iwy","iwd","iwq","iwg","iwb","iwf","im","iml","imz","ims","imj","imr","in","inl","inz","ins","inj","inr","ihp","ihl","ihz","ihs","ihj","ihr","yhp","yhl","yhz","yhs","yhj","yhr","ip","ipr","yp","ypr","it","itr","yt","ytr","iu","iul","iuz","ius","iuj","iur","yu","yul","yuz","yus","yuj","yur","ynl","ynz","yns","ynj","ynr","o","ol","oz","os","oj","or","oc","ocr","oi","oil","oiz","ois","oij","oir","om","oml","omz","oms","omj","omr","on","onl","onz","ons","onj","onr","ogp","ogl","ogz","ogs","ogj","ogr","ooc","oog","oogl","oogz","oogs","oogj","oogl","oogr","op","opr","ot","otr","oy","od","oq","og","ob","of","ocb","ocf","oiy","oid","oiq","oig","oib","oif","omy","omd","omq","omg","omb","omf","ony","ond","onq","ong","onb","onf","ogy","ogd","ogq","ogg","ogb","ogf","opb","opf","otb","otf","oo","ok","ov","ow","ox","oh","oio","oik","oiv","oiw","oix","oih","omo","omk","omv","omw","omx","omh","ono","onk","onv","onw","onx","onh","ogo","ogk","ogv","ogw","ogx","ogh","opx","oph","otx","oth","u","ul","uz","us","uj","ur","ua","ual","uaz","uas","uaj","uar","uc","ucr","ui","uil","uiz","uis","uij","uir","um","uml","umz","ums","umj","umr","un","unl","unz","uns","unj","unr","ugp","ugl","ugz","ugs","ugj","ugr","uoo","uok","uov","uow","uox","uoh","olo","olk","olv","olw","olx","olh","odx","odh","usb","usf","ujy","ujd","ujq","ujg","ujb","ujf","uvy","uvd","uvq","uvg","uvb","uvf","uly","uld","ulq","ulg","ulb","ulf","uzy","uzd","uzq","uzg","uzb","uzf","udb","udf","ufb","uff","up","upr","ut","utr","uo","uk","uv","uw","ux","uh","uao","uak","uav","uaw","uax","uah","ucx","uch","uio","uik","uiv","uiw","uix","uih","umo","umk","umv","umw","umx","umh","uno","unk","unv","unw","unx","unh","ugo","ugk","ugv","ugw","ugx","ugh","usx","ush","ujo","ujk","ujv","ujw","ujx","ujh","uvo","uvk","uvv","uvw","uvx","uvh","ulo","ulk","ulv","ulw","ulx","ulh","uzo","uzk","uzv","uzw","uzx","uzh","ufx","ufh","udx","udh","uwo","uwk","uwv","uww","uwx","uwh","utx","uth","uuo","uuk","uuv","uuw","uux","uuh","i","il","iz","is","ij","ir","ial","iaz","ias","iaj","iar"],cvss:["a","al","az","as","aj","ar","oa","oal","oaz","oas","oaj","oar","oal","oaz","oas","oaj","oar","osj","osr","oakj","oakr","ojp","ojl","ojz","ojs","ojj","ojr","owp","owl","owz","ows","owj","owr","ofj","ofr","odj","odr","adx","adh","asx","ash","alo","alk","alv","alw","alx","alh","avo","avk","avv","avw","avx","avh","azo","azk","azv","azw","azx","azh","ajp","ajl","ajz","ajs","ajj","ajr","ac","acr","akj","akr","ai","ail","aiz","ais","aij","air","am","aml","amz","ams","amj","amr","an","anl","anz","ans","anj","anr","olp","oll","olz","ols","olj","olr","oahp","oahl","oahz","oahs","oahj","oahr","agp","agl","agz","ags","agj","agr","ozp","ozl","ozz","ozs","ozj","ozr","ahp","ahl","ahz","ahs","ahj","ahr","ao","aol","aoz","aos","aoj","aor","ap","apr","at","atr","au","aul","auz","auj","aur","ay","ayl","ayz","ays","ayj","ayr","acx","ach","amo","amk","amv","amw","amx","amh","ano","ank","anv","anw","anx","anh","ago","agk","agv","agw","agx","agh","apx","aph","atx","ath","acb","acf","amy","amd","amq","amg","amb","amf","any","and","anq","ang","anb","anf","agy","agd","agq","agg","agb","agf","aly","ald","alq","alg","alb","alf","azy","azd","azq","azg","azb","azf","apb","apf","atb","atf","adb","adf","auy","aud","auq","aug","aub","auf","ayy","ayd","ayq","ayg","ayb","ayf","ajy","ajd","ajq","ajg","ajb","ajf","e","el","ez","es","ej","er","oe","oel","oez","oes","oej","oer","ec","ecr","em","eml","emz","ems","emj","emr","en","enl","enz","ens","enj","enr","elp","ell","elz","els","elj","elr","egp","egl","egz","egs","egj","egr","eo","eol","eoz","eos","eoj","eor","ewp","ewl","ewz","ews","ewj","ewr","ep","epr","et","etr","edj","edr","ey","ed","eq","eg","eb","ef","uey","ued","ueq","ueg","ueb","uef","ekb","ekf","uekb","uekf","emy","emd","emq","emg","emb","emf","eny","end","enq","eng","enb","enf","ehy","ehd","ehq","ehg","ehb","ehf","uehy","uehd","uehq","uehg","uehb","uehf","epb","epf","etb","etf","euy","eud","euq","eug","eub","euf","i","il","iz","is","ij","ir","y","yl","yz","ys","yj","yr","yl","yz","ys","yj","yr","ia","ial","iaz","ias","iaj","iar","ya","ic","ikj","ikr","ykj","ykr","isb","isf","ivy","ivd","ivq","ivg","ivb","ivf","ily","ild","ilq","ilg","ilb","ilf","yly","yld","ylq","ylg","ylb","ylf","izy","izd","izq","izg","izb","izf","ifb","iff","idb","idf","ydb","ydf","iwy","iwd","iwq","iwg","iwb","iwf","idb","idf","ily","ild","ilq","ilg","ilb","ilf","ivy","ivd","ivq","ivg","ivb","ivf","izy","izd","izq","izg","izb","izf","iwy","iwd","iwq","iwg","iwb","iwf","im","iml","imz","ims","imj","imr","in","inl","inz","ins","inj","inr","ihp","ihl","ihz","ihs","ihj","ihr","yhp","yhl","yhz","yhs","yhj","yhr","ip","ipr","yp","ypr","it","itr","yt","ytr","iu","iul","iuz","ius","iuj","iur","yu","yul","yuz","yus","yuj","yur","ynl","ynz","yns","ynj","ynr","o","ol","oz","os","oj","or","oc","ocr","oi","oil","oiz","ois","oij","oir","om","oml","omz","oms","omj","omr","on","onl","onz","ons","onj","onr","ogp","ogl","ogz","ogs","ogj","ogr","ooc","oog","oogl","oogz","oogs","oogj","oogl","oogr","op","opr","ot","otr","oy","od","oq","og","ob","of","ocb","ocf","oiy","oid","oiq","oig","oib","oif","omy","omd","omq","omg","omb","omf","ony","ond","onq","ong","onb","onf","ogy","ogd","ogq","ogg","ogb","ogf","opb","opf","otb","otf","oo","ok","ov","ow","ox","oh","oio","oik","oiv","oiw","oix","oih","omo","omk","omv","omw","omx","omh","ono","onk","onv","onw","onx","onh","ogo","ogk","ogv","ogw","ogx","ogh","opx","oph","otx","oth","u","ul","uz","us","uj","ur","ua","ual","uaz","uas","uaj","uar","uc","ucr","ui","uil","uiz","uis","uij","uir","um","uml","umz","ums","umj","umr","un","unl","unz","uns","unj","unr","ugp","ugl","ugz","ugs","ugj","ugr","uoo","uok","uov","uow","uox","uoh","olo","olk","olv","olw","olx","olh","odx","odh","usb","usf","ujy","ujd","ujq","ujg","ujb","ujf","uvy","uvd","uvq","uvg","uvb","uvf","uly","uld","ulq","ulg","ulb","ulf","uzy","uzd","uzq","uzg","uzb","uzf","udb","udf","ufb","uff","up","upr","ut","utr","uo","uk","uv","uw","ux","uh","uao","uak","uav","uaw","uax","uah","ucx","uch","uio","uik","uiv","uiw","uix","uih","umo","umk","umv","umw","umx","umh","uno","unk","unv","unw","unx","unh","ugo","ugk","ugv","ugw","ugx","ugh","usx","ush","ujo","ujk","ujv","ujw","ujx","ujh","uvo","uvk","uvv","uvw","uvx","uvh","ulo","ulk","ulv","ulw","ulx","ulh","uzo","uzk","uzv","uzw","uzx","uzh","ufx","ufh","udx","udh","uwo","uwk","uwv","uww","uwx","uwh","utx","uth","uuo","uuk","uuv","uuw","uux","uuh","i","il","iz","is","ij","ir","ial","iaz","ias","iaj","iar"]};const BASE_VOWEL_GROUPS=["aàảãáạ","ăằẳẵắặ","âầẩẫấậ","eèẻẽéẹ","êềểễếệ","iìỉĩíị","oòỏõóọ","ôồổỗốộ","ơờởỡớợ","uùủũúụ","ưừửữứự","yỳỷỹýỵ"];const SPECIAL_CHARS=Object.freeze(["`","“","”","<",">","@","-",";","=","…"," ",",",".","?","!",'"',"'","(",")","[","]","{","}","%","#","$","&","_","\\","/","*",":","+","~","^","|","\r\n","\r","\n"]);const CVN_INITIALS=Object.freeze([["ngh","w"],["ng","w"],["ph","f"],["qu","q"],["kh","k"],["gi","j"],["gh","g"],["k","c"],["d","z"],["đ","d"],["ch","ch"],["nh","nh"],["th","th"],["tr","tr"],["b","b"],["c","c"],["g","g"],["h","h"],["l","l"],["m","m"],["n","n"],["r","r"],["s","s"],["t","t"],["v","v"],["x","x"]].sort((a,b)=>b[0].length-a[0].length));const CVN_CODE_INITIALS=Object.freeze([...new Set(CVN_INITIALS.map(([,cvn])=>cvn))].sort((a,b)=>b.length-a.length));const CQN_TO_CVN_INITIAL=new Map(CVN_INITIALS.map(([cqn,cvn])=>[cqn,cvn]));const I_TO_Y=new Map([["i","y"],["ì","ỳ"],["ỉ","ỷ"],["ĩ","ỹ"],["í","ý"],["ị","ỵ"]]);const Y_TO_I=new Map([...I_TO_Y].map(([i,y])=>[y,i]));const BASE_CACHE=new Map();function getBaseVowel(ch=""){if(!ch)return"";if(BASE_CACHE.has(ch))return BASE_CACHE.get(ch);const lower=ch.toLowerCase();for(const group of BASE_VOWEL_GROUPS){if(group.includes(lower)){BASE_CACHE.set(ch,group[0]);return group[0];}}BASE_CACHE.set(ch,lower);return lower;}function buildMap(from,to){const map=new Map();for(let i=0;i<from.length;i+=1){const key=from[i];if(!map.has(key))map.set(key,to[i]);}return map;}const VOWEL=Object.freeze({cqnToCvn:buildMap(vowels.cqn,vowels.cvn),cqnToCvss:buildMap(vowels.cqn,vowels.cvss),cvnToCqn:buildMap(vowels.cvn,vowels.cqn),cvnToCvss:buildMap(vowels.cvn,vowels.cvss),cvssToCqn:buildMap(vowels.cvss,vowels.cqn),cvssToCvn:buildMap(vowels.cvss,vowels.cvn)});const CVNSS54_PATCH=Object.freeze([["uyêt","ydy"],["uyết","ydb"],["uyềt","ydd"],["uyểt","ydq"],["uyễt","ydg"],["uyệt","ydf"],["uyên","yly"],["uyến","ylb"],["uyền","yld"],["uyển","ylq"],["uyễn","ylg"],["uyện","ylf"],["iêt","idy"],["iết","idb"],["iềt","idd"],["iểt","idq"],["iễt","idg"],["iệt","idf"],["iêp","ify"],["iếp","ifb"],["iềp","ifd"],["iểp","ifq"],["iễp","ifg"],["iệp","iff"],["iêc","isy"],["iếc","isb"],["iềc","isd"],["iểc","isq"],["iễc","isg"],["iệc","isf"],["iên","ily"],["iến","ilb"],["iền","ild"],["iển","ilq"],["iễn","ilg"],["iện","ilf"],["iêm","ivy"],["iếm","ivb"],["iềm","ivd"],["iểm","ivq"],["iễm","ivg"],["iệm","ivf"],["iêng","izy"],["iếng","izb"],["iềng","izd"],["iểng","izq"],["iễng","izg"],["iệng","izf"],["iêu","iwy"],["iếu","iwb"],["iều","iwd"],["iểu","iwq"],["iễu","iwg"],["iệu","iwf"],["yêt","idy"],["yết","idb"],["yềt","idd"],["yểt","idq"],["yễt","idg"],["yệt","idf"],["yên","ily"],["yến","ilb"],["yền","ild"],["yển","ilq"],["yễn","ilg"],["yện","ilf"],["yêm","ivy"],["yếm","ivb"],["yềm","ivd"],["yểm","ivq"],["yễm","ivg"],["yệm","ivf"],["yêng","izy"],["yếng","izb"],["yềng","izd"],["yểng","izq"],["yễng","izg"],["yệng","izf"],["yêu","iwy"],["yếu","iwb"],["yều","iwd"],["yểu","iwq"],["yễu","iwg"],["yệu","iwf"],["uôt","udy"],["uốt","udb"],["uồt","udd"],["uổt","udq"],["uỗt","udg"],["uột","udf"],["uôc","usy"],["uốc","usb"],["uồc","usd"],["uổc","usq"],["uỗc","usg"],["uộc","usf"],["uôn","uly"],["uốn","ulb"],["uồn","uld"],["uổn","ulq"],["uỗn","ulg"],["uộn","ulf"],["uôm","uvy"],["uốm","uvb"],["uồm","uvd"],["uổm","uvq"],["uỗm","uvg"],["uộm","uvf"],["uông","uzy"],["uống","uzb"],["uồng","uzd"],["uổng","uzq"],["uỗng","uzg"],["uộng","uzf"],["uôi","ujy"],["uối","ujb"],["uồi","ujd"],["uổi","ujq"],["uỗi","ujg"],["uội","ujf"],["ươt","udo"],["ướt","udx"],["ườt","udk"],["ưởt","udv"],["ưỡt","udw"],["ượt","udh"],["ươp","ufo"],["ướp","ufx"],["ườp","ufk"],["ưởp","ufv"],["ưỡp","ufw"],["ượp","ufh"],["ươc","uso"],["ước","usx"],["ườc","usk"],["ưởc","usv"],["ưỡc","usw"],["ược","ush"],["ươn","ulo"],["ướn","ulx"],["ườn","ulk"],["ưởn","ulv"],["ưỡn","ulw"],["ượn","ulh"],["ươm","uvo"],["ướm","uvx"],["ườm","uvk"],["ưởm","uvv"],["ưỡm","uvw"],["ượm","uvh"],["ương","uzo"],["ướng","uzx"],["ường","uzk"],["ưởng","uzv"],["ưỡng","uzw"],["ượng","uzh"],["ươu","uwo"],["ướu","uwx"],["ườu","uwk"],["ưởu","uwv"],["ưỡu","uww"],["ượu","uwh"],["ươi","ujo"],["ưới","ujx"],["ười","ujk"],["ưởi","ujv"],["ưỡi","ujw"],["ượi","ujh"],["uât","ady"],["uất","adb"],["uầt","add"],["uẩt","adq"],["uẫt","adg"],["uật","adf"],["uân","aly"],["uấn","alb"],["uần","ald"],["uẩn","alq"],["uẫn","alg"],["uận","alf"],["uâng","azy"],["uấng","azb"],["uầng","azd"],["uẩng","azq"],["uẫng","azg"],["uậng","azf"],["uây","ajy"],["uấy","ajb"],["uầy","ajd"],["uẩy","ajq"],["uẫy","ajg"],["uậy","ajf"],["uơt","odo"],["uớt","odx"],["uờt","odk"],["uởt","odv"],["uỡt","odw"],["uợt","odh"],["uơn","olo"],["uớn","olx"],["uờn","olk"],["uởn","olv"],["uỡn","olw"],["uợn","olh"],["uơi","ojo"],["uới","ojx"],["uời","ojk"],["uởi","ojv"],["uỡi","ojw"],["uợi","ojh"],["oăt","ado"],["oắt","adx"],["oằt","adk"],["oẳt","adv"],["oẵt","adw"],["oặt","adh"],["oăp","afo"],["oắp","afx"],["oằp","afk"],["oẳp","afv"],["oẵp","afw"],["oặp","afh"],["oăc","aso"],["oắc","asx"],["oằc","ask"],["oẳc","asv"],["oẵc","asw"],["oặc","ash"],["oăn","alo"],["oắn","alx"],["oằn","alk"],["oẳn","alv"],["oẵn","alw"],["oặn","alh"],["oăm","avo"],["oắm","avx"],["oằm","avk"],["oẳm","avv"],["oẵm","avw"],["oặm","avh"],["oăng","azo"],["oắng","azx"],["oằng","azk"],["oẳng","azv"],["oẵng","azw"],["oặng","azh"],["oet","ed"],["oét","edj"],["oèt","edl"],["oẻt","edz"],["oẽt","eds"],["oẹt","edr"],["oen","elp"],["oén","elj"],["oèn","ell"],["oẻn","elz"],["oẽn","els"],["oẹn","elr"],["oem","evp"],["oém","evj"],["oèm","evl"],["oẻm","evz"],["oẽm","evs"],["oẹm","evr"],["oeo","ewp"],["oéo","ewj"],["oèo","ewl"],["oẻo","ewz"],["oẽo","ews"],["oẹo","ewr"],["oat","od"],["oát","odj"],["oàt","odl"],["oảt","odz"],["oãt","ods"],["oạt","odr"],["oap","of"],["oáp","ofj"],["oàp","ofl"],["oảp","ofz"],["oãp","ofs"],["oạp","ofr"],["oac","os"],["oác","osj"],["oàc","osl"],["oảc","osz"],["oãc","oss"],["oạc","osr"],["oan","olp"],["oán","olj"],["oàn","oll"],["oản","olz"],["oãn","ols"],["oạn","olr"],["oam","ovp"],["oám","ovj"],["oàm","ovl"],["oảm","ovz"],["oãm","ovs"],["oạm","ovr"],["oang","ozp"],["oáng","ozj"],["oàng","ozl"],["oảng","ozz"],["oãng","ozs"],["oạng","ozr"],["oao","owp"],["oáo","owj"],["oào","owl"],["oảo","owz"],["oão","ows"],["oạo","owr"],["oai","ojp"],["oái","ojj"],["oài","ojl"],["oải","ojz"],["oãi","ojs"],["oại","ojr"],["oay","ajp"],["oáy","ajj"],["oày","ajl"],["oảy","ajz"],["oãy","ajs"],["oạy","ajr"]]);for(const[cqnVowel,cvssVowel]of CVNSS54_PATCH){VOWEL.cqnToCvn.set(cqnVowel,cvssVowel);VOWEL.cqnToCvss.set(cqnVowel,cvssVowel);if(!VOWEL.cvnToCvss.has(cvssVowel))VOWEL.cvnToCvss.set(cvssVowel,cvssVowel);if(!VOWEL.cvssToCvn.has(cvssVowel))VOWEL.cvssToCvn.set(cvssVowel,cvssVowel);VOWEL.cvnToCqn.set(cvssVowel,cqnVowel);VOWEL.cvssToCqn.set(cvssVowel,cqnVowel);}const CVNSS56_EXTRA_PATCH=Object.freeze([["oec","es"],["oéc","esj"],["oèc","esl"],["oẻc","esz"],["oẽc","ess"],["oẹc","esr"],["oeng","ezp"],["oéng","ezj"],["oèng","ezl"],["oẻng","ezz"],["oẽng","ezs"],["oẹng","ezr"]]);for(const[cqnVowel,cvssVowel]of CVNSS56_EXTRA_PATCH){VOWEL.cqnToCvn.set(cqnVowel,cvssVowel);VOWEL.cqnToCvss.set(cqnVowel,cvssVowel);VOWEL.cvnToCvss.set(cvssVowel,cvssVowel);VOWEL.cvssToCvn.set(cvssVowel,cvssVowel);VOWEL.cvnToCqn.set(cvssVowel,cqnVowel);VOWEL.cvssToCqn.set(cvssVowel,cqnVowel);}const CVNSS54_REVERSE_PREFERRED=Object.freeze([["idy","iêt"],["idb","iết"],["idd","iềt"],["idq","iểt"],["idg","iễt"],["idf","iệt"],["ify","iêp"],["ifb","iếp"],["ifd","iềp"],["ifq","iểp"],["ifg","iễp"],["iff","iệp"],["isy","iêc"],["isb","iếc"],["isd","iềc"],["isq","iểc"],["isg","iễc"],["isf","iệc"],["ily","iên"],["ilb","iến"],["ild","iền"],["ilq","iển"],["ilg","iễn"],["ilf","iện"],["ivy","iêm"],["ivb","iếm"],["ivd","iềm"],["ivq","iểm"],["ivg","iễm"],["ivf","iệm"],["izy","iêng"],["izb","iếng"],["izd","iềng"],["izq","iểng"],["izg","iễng"],["izf","iệng"],["iwy","iêu"],["iwb","iếu"],["iwd","iều"],["iwq","iểu"],["iwg","iễu"],["iwf","iệu"]]);for(const[cvssVowel,cqnVowel]of CVNSS54_REVERSE_PREFERRED){VOWEL.cvnToCqn.set(cvssVowel,cqnVowel);VOWEL.cvssToCqn.set(cvssVowel,cqnVowel);}function isAllUpper(word){return/\p{L}/u.test(word)&&word===word.toLocaleUpperCase("vi-VN");}function applyCase(source,value){if(!value)return value;if(isAllUpper(source))return value.toLocaleUpperCase("vi-VN");if(source[0]===source[0].toLocaleUpperCase("vi-VN")&&source[0]!==source[0].toLocaleLowerCase("vi-VN")){return value[0].toLocaleUpperCase("vi-VN")+value.slice(1);}return value;}function tokenize(input){return String(input??"").normalize("NFC").match(/[\p{L}]+|[^\p{L}]+/gu)||[];}function splitCqnWord(word){const lower=word.toLocaleLowerCase("vi-VN").normalize("NFC");for(const[initial]of CVN_INITIALS){if(lower.startsWith(initial)){return{initial,vowel:lower.slice(initial.length)};}}return{initial:"",vowel:lower};}function normalizeCqnParts(initial,vowel){let onset=initial;let v=vowel;if(onset==="gi"&&v!=="a"&&VOWEL.cqnToCvn.has("i"+v))v="i"+v;if(onset==="qu"&&getBaseVowel(v[0])==="y")v="u"+v;if(onset==="g"&&getBaseVowel(v[0])==="i")onset="gi";if(onset==="g"&&"eê".includes(getBaseVowel(v[0])))onset="gh";if(onset==="c"&&"iêe".includes(getBaseVowel(v[0])))onset="k";if(onset==="ng"&&"iêe".includes(getBaseVowel(v[0])))onset="ngh";return{initial:onset,vowel:v};}function restoreCqnInitial(cvnInitial,cqnVowel){const base=getBaseVowel(cqnVowel[0]);if(cvnInitial==="q")return"qu";if(cvnInitial==="j")return"gi";if(cvnInitial==="z")return"d";if(cvnInitial==="d")return"đ";if(cvnInitial==="f")return"ph";if(cvnInitial==="k")return"kh";if(cvnInitial==="w")return"iêe".includes(base)?"ngh":"ng";if(cvnInitial==="g")return"iêe".includes(base)?"gh":"g";if(cvnInitial==="c")return"iêe".includes(base)?"k":"c";return cvnInitial;}function cleanCqnAfterJoin(initial,vowel){let onset=initial;let v=vowel;if(!onset&&I_TO_Y.has(v[0])&&!v.startsWith("ia"))v=I_TO_Y.get(v[0])+v.slice(1);if(onset==="gi"&&getBaseVowel(v[0])==="i"){if(/^[iìỉĩíị](?:m|n|p|t|c|ch|ng|nh)?$/u.test(v))return"g"+v;v=v.slice(1)||v;}if(onset==="qu"&&getBaseVowel(v[0])==="u"&&v.length>1)v=v.slice(1);return onset+v;}function cqnToCvnAndCvss(word){const{initial,vowel}=normalizeCqnParts(...Object.values(splitCqnWord(word)));const cvnInitial=CQN_TO_CVN_INITIAL.get(initial)??initial;const cvnVowel=VOWEL.cqnToCvn.get(vowel)??vowel;const cvssVowel=VOWEL.cqnToCvss.get(vowel)??cvnVowel;return{cqn:applyCase(word,word.normalize("NFC")),cvn:applyCase(word,cvnInitial+cvnVowel),cvss:applyCase(word,cvnInitial+cvssVowel)};}function splitCodeWord(word,vowelMap){const lower=word.toLocaleLowerCase("vi-VN").normalize("NFC");if(vowelMap.has(lower))return{initial:"",codeVowel:lower};for(const initial of CVN_CODE_INITIALS){if(!lower.startsWith(initial))continue;const rest=lower.slice(initial.length);if(rest&&vowelMap.has(rest))return{initial,codeVowel:rest};}for(const initial of CVN_CODE_INITIALS){if(lower.startsWith(initial))return{initial,codeVowel:lower.slice(initial.length)};}return{initial:"",codeVowel:lower};}function codeToCqnAndOther(word,source){const isCvss=source==="cvss";const toCqn=isCvss?VOWEL.cvssToCqn:VOWEL.cvnToCqn;const toOther=isCvss?VOWEL.cvssToCvn:VOWEL.cvnToCvss;const{initial,codeVowel}=splitCodeWord(word,toCqn);const cqnVowel=toCqn.get(codeVowel)??codeVowel;const otherVowel=toOther.get(codeVowel)??codeVowel;const cqnInitial=restoreCqnInitial(initial,cqnVowel);const cqn=cleanCqnAfterJoin(cqnInitial,cqnVowel);const originalCode=initial+codeVowel;const other=initial+otherVowel;if(isCvss){return{cqn:applyCase(word,cqn),cvn:applyCase(word,other),cvss:applyCase(word,originalCode)};}return{cqn:applyCase(word,cqn),cvn:applyCase(word,originalCode),cvss:applyCase(word,other)};}function cvnToCqnAndCvss(word){return codeToCqnAndOther(word,"cvn");}function cvssToCqnAndCvn(word){return codeToCqnAndOther(word,"cvss");}function convertText(input,mode="cqn"){if(!["cqn","cvn","cvss"].includes(mode)){throw new Error('Mode không hợp lệ. Dùng một trong: "cqn", "cvn", "cvss".');}const result={cqn:[],cvn:[],cvss:[]};for(const token of tokenize(input)){if(!/^[\p{L}]+$/u.test(token)){result.cqn.push(token);result.cvn.push(token);result.cvss.push(token);continue;}const converted=mode==="cqn"?cqnToCvnAndCvss(token):mode==="cvn"?cvnToCqnAndCvss(token):cvssToCqnAndCvn(token);result.cqn.push(converted.cqn);result.cvn.push(converted.cvn);result.cvss.push(converted.cvss);}return{cqn:result.cqn.join(""),cvn:result.cvn.join(""),cvss:result.cvss.join("")};}return Object.freeze({VERSION,RULESET,convert:convertText,fromCqn:(input)=>convertText(input,"cqn"),fromCvn:(input)=>convertText(input,"cvn"),fromCvss:(input)=>convertText(input,"cvss"),specialChars:SPECIAL_CHARS});})();if(typeof module!=="undefined"&&typeof module.exports!=="undefined"){module.exports=CVNSSConverter;}else if(typeof window!=="undefined"){window.CVNSSConverter=CVNSSConverter;}
+</script>
+<script>
+
+(() => {
+  'use strict';
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const TAU = Math.PI * 2;
+  const STEP_DEG = 360 / 27;
+  const MORSE = Object.freeze({
+    A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',
+    N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',' ':'/'
+  });
+
+  const state = {
+    A:null, B:null, activeIndex:0, playing:false, runId:0, speed:1,
+    showLabels:true, showCompare:true, showChords:true, hoverNode:null,
+    audioCtx:null
+  };
+
+  const els = {
+    inputA:$('#inputA'), inputB:$('#inputB'), analyze:$('#analyzeBtn'), play:$('#playBtn'), stop:$('#stopBtn'),
+    exportJson:$('#exportJson'), exportCsv:$('#exportCsv'), speed:$('#speedRange'), speedValue:$('#speedValue'),
+    showLabels:$('#showLabels'), showCompare:$('#showCompare'), showChords:$('#showChords'),
+    canvas:$('#circleCanvas'), hoverTip:$('#hoverTip'), tokenStrip:$('#tokenStrip'),
+    cvnssLive:$('#cvnssLive'), base27Live:$('#base27Live'), angleLive:$('#angleLive'), coordLive:$('#coordLive'),
+    morseLive:$('#morseLive'), huffLive:$('#huffLive'), deltaLive:$('#deltaLive'), pathLive:$('#pathLive'),
+    lampDot:$('#lampDot'), lampDash:$('#lampDash'), morseSignal:$('#morseSignal'),
+    codebook:$('#codebook'), bitstream:$('#bitstream'), tree:$('#huffmanTree'), vectorBody:$('#vectorBody'), irPreview:$('#irPreview'),
+    compareCos:$('#compareCos'), compareDtw:$('#compareDtw'), compareJac:$('#compareJac'),
+    rtBadge:$('#rtBadge'), statusText:$('#statusText')
+  };
+
+  function symbolName(id){ return id===0 ? 'SPACE' : String.fromCharCode(64+id); }
+  function tokenId(ch){ return ch===' ' ? 0 : ch.charCodeAt(0)-64; }
+  function canonicalBase27(text){
+    return String(text||'').toUpperCase().replace(/[^A-Z\s]+/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function shortestDeltaDeg(a,b){
+    let d=((b-a+180)%360+360)%360-180;
+    return d;
+  }
+  function entropyFromFreq(freq,n){
+    if(!n) return 0;
+    let h=0; for(const c of freq.values()){ const p=c/n; h-=p*Math.log2(p); } return h;
+  }
+  function format(n,d=3){ return Number.isFinite(n) ? n.toFixed(d) : '—'; }
+  function escapeHtml(s){ return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+
+  class MinHeap{
+    constructor(cmp){this.a=[];this.cmp=cmp}
+    push(x){const a=this.a;a.push(x);let i=a.length-1;while(i>0){let p=(i-1)>>1;if(this.cmp(a[p],a[i])<=0)break;[a[p],a[i]]=[a[i],a[p]];i=p}}
+    pop(){const a=this.a;if(!a.length)return null;const r=a[0],x=a.pop();if(a.length){a[0]=x;let i=0;for(;;){let l=i*2+1,rn=l+1,m=i;if(l<a.length&&this.cmp(a[l],a[m])<0)m=l;if(rn<a.length&&this.cmp(a[rn],a[m])<0)m=rn;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m}}return r}
+    get size(){return this.a.length}
+  }
+
+  function buildHuffman(tokens){
+    const freq=new Map(); tokens.forEach(id=>freq.set(id,(freq.get(id)||0)+1));
+    let serial=0;
+    const cmp=(a,b)=>a.freq-b.freq || a.minSym-b.minSym || a.serial-b.serial;
+    const heap=new MinHeap(cmp);
+    for(const [sym,count] of [...freq.entries()].sort((a,b)=>a[0]-b[0])){
+      heap.push({freq:count,sym,left:null,right:null,minSym:sym,serial:serial++});
+    }
+    if(heap.size===0) return {root:null,codes:new Map(),freq,bitstream:''};
+    while(heap.size>1){
+      const left=heap.pop(), right=heap.pop();
+      heap.push({freq:left.freq+right.freq,sym:null,left,right,minSym:Math.min(left.minSym,right.minSym),serial:serial++});
+    }
+    const root=heap.pop(), codes=new Map();
+    (function walk(node,prefix){
+      if(!node.left&&!node.right){codes.set(node.sym,prefix||'0');return}
+      if(node.left)walk(node.left,prefix+'0'); if(node.right)walk(node.right,prefix+'1');
+    })(root,'');
+    const bitstream=tokens.map(id=>codes.get(id)||'').join('');
+    return {root,codes,freq,bitstream};
+  }
+
+  function makeVectors(tokens,huff){
+    let cumulativeArcDeg=0,cumulativeChord=0;
+    return tokens.map((id,i)=>{
+      const thetaDeg=id*STEP_DEG, thetaRad=id*TAU/27;
+      const x=Math.cos(thetaRad),y=Math.sin(thetaRad);
+      let deltaDeg=0,chord=0;
+      if(i>0){
+        const prev=tokens[i-1]*STEP_DEG;
+        deltaDeg=shortestDeltaDeg(prev,thetaDeg);
+        cumulativeArcDeg+=Math.abs(deltaDeg);
+        chord=2*Math.sin(Math.abs(deltaDeg)*Math.PI/360);
+        cumulativeChord+=chord;
+      }
+      const symbol=symbolName(id);
+      return {index:i,symbol,id,thetaDeg,thetaRad,x,y,deltaDeg,chord,cumulativeArcDeg,cumulativeChord,morse:MORSE[id===0?' ':symbol]||'',huffman:huff.codes.get(id)||''};
+    });
+  }
+
+  function metrics(tokens,vectors,huff){
+    const n=tokens.length, freq=huff.freq;
+    if(!n) return {n:0,unique:0,meanX:0,meanY:0,R:0,circularMeanDeg:0,circularVariance:1,pathArcDeg:0,pathChord:0,entropy:0,huffmanBits:0,fixedBits:0,huffmanBpt:0,avgId:0};
+    let sx=0,sy=0,avgId=0; vectors.forEach(v=>{sx+=v.x;sy+=v.y;avgId+=v.id});
+    const meanX=sx/n,meanY=sy/n,R=Math.hypot(meanX,meanY);
+    let circularMeanDeg=Math.atan2(meanY,meanX)*180/Math.PI;if(circularMeanDeg<0)circularMeanDeg+=360;
+    return {
+      n,unique:freq.size,meanX,meanY,R,circularMeanDeg,circularVariance:1-R,
+      pathArcDeg:vectors.at(-1)?.cumulativeArcDeg||0,pathChord:vectors.at(-1)?.cumulativeChord||0,
+      entropy:entropyFromFreq(freq,n),huffmanBits:huff.bitstream.length,fixedBits:n*5,huffmanBpt:huff.bitstream.length/n,avgId:avgId/n
+    };
+  }
+
+  function summaryVector(m){
+    const normPath=m.n>1?m.pathArcDeg/(180*(m.n-1)):0;
+    return [m.meanX,m.meanY,m.R,1-m.circularVariance,Math.min(normPath,4)/4,m.entropy/Math.log2(27),m.unique/27,m.avgId/26];
+  }
+
+  function analyzeText(raw){
+    let cvnss='';
+    try{ cvnss=CVNSSConverter.fromCqn(raw).cvn; }
+    catch(err){ throw new Error('Bộ chuyển đổi CVNSS4.0 không xử lý được đầu vào: '+err.message); }
+    const canonical=canonicalBase27(cvnss);
+    const tokens=[...canonical].map(tokenId).filter(id=>id>=0&&id<=26);
+    const huff=buildHuffman(tokens);
+    const vectors=makeVectors(tokens,huff);
+    const met=metrics(tokens,vectors,huff);
+    let roundtrip=''; try{roundtrip=CVNSSConverter.fromCvn(cvnss).cqn}catch(_){roundtrip=''}
+    return {raw,cvnss,canonical,tokens,huff,vectors,metrics:met,summary:summaryVector(met),roundtrip};
+  }
+
+  function cosine(a,b){
+    if(!a?.length||!b?.length)return 0;let dot=0,na=0,nb=0;for(let i=0;i<Math.min(a.length,b.length);i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i]}return na&&nb?dot/Math.sqrt(na*nb):0;
+  }
+  function angularCost(id1,id2){return Math.abs(shortestDeltaDeg(id1*STEP_DEG,id2*STEP_DEG));}
+  function dtwSimilarity(a,b){
+    if(!a.length||!b.length)return 0;
+    const A=a.slice(0,300),B=b.slice(0,300),m=B.length;
+    let prev=new Float64Array(m+1),cur=new Float64Array(m+1);prev.fill(Infinity);prev[0]=0;
+    for(let i=1;i<=A.length;i++){
+      cur.fill(Infinity);
+      for(let j=1;j<=m;j++)cur[j]=angularCost(A[i-1],B[j-1])+Math.min(prev[j],cur[j-1],prev[j-1]);
+      [prev,cur]=[cur,prev];
+    }
+    const avg=prev[m]/(A.length+B.length);
+    return Math.max(0,1-Math.min(avg/90,1));
+  }
+  function jaccard(a,b){
+    const A=new Set(a),B=new Set(b);if(!A.size&&!B.size)return 1;let inter=0;for(const x of A)if(B.has(x))inter++;return inter/(A.size+B.size-inter);
+  }
+
+  function setStages(){
+    const stages=$$('.stage');
+    const vals=[
+      state.A?.raw||'—', state.A?.cvnss||'—', state.A?.tokens.join(' ')||'—',
+      state.A?state.A.vectors.slice(0,4).map(v=>format(v.thetaDeg,1)+'°').join(' · '):'—',
+      state.A?state.A.vectors.slice(0,5).map(v=>v.morse).join(' / '):'—',
+      state.A?`${state.A.huff.bitstream.length} bit · ${state.A.vectors.length} vector`:'—'
+    ];
+    stages.forEach((s,i)=>{$('.value',s).textContent=vals[i]});
+  }
+  function pulseStage(i){
+    $$('.stage').forEach(s=>s.classList.remove('active'));
+    const s=$$('.stage')[i]; if(s)s.classList.add('active');
+  }
+
+  function renderMetrics(){
+    const m=state.A.metrics;
+    const save=m.fixedBits?100*(1-m.huffmanBits/m.fixedBits):0;
+    $('#mTokens').textContent=m.n;
+    $('#mUnique').textContent=m.unique;
+    $('#mR').textContent=format(m.R,4);
+    $('#mMean').textContent=format(m.circularMeanDeg,2)+'°';
+    $('#mPath').textContent=format(m.pathArcDeg,1)+'°';
+    $('#mEntropy').textContent=format(m.entropy,3)+' bit';
+    $('#mHuff').textContent=format(m.huffmanBpt,3)+' b/t';
+    $('#mSave').textContent=format(save,1)+'%';
+    $('#mChord').textContent=format(m.pathChord,3);
+    $('#mVar').textContent=format(m.circularVariance,4);
+    $('#mFixed').textContent=m.fixedBits+' bit';
+    $('#mBits').textContent=m.huffmanBits+' bit';
+  }
+
+  function renderCompare(){
+    if(!state.B){els.compareCos.textContent='—';els.compareDtw.textContent='—';els.compareJac.textContent='—';return}
+    const c=Math.max(-1,Math.min(1,cosine(state.A.summary,state.B.summary)));
+    const d=dtwSimilarity(state.A.tokens,state.B.tokens);
+    const j=jaccard(state.A.tokens,state.B.tokens);
+    els.compareCos.textContent=(c*100).toFixed(1)+'%';els.compareDtw.textContent=(d*100).toFixed(1)+'%';els.compareJac.textContent=(j*100).toFixed(1)+'%';
+  }
+
+  function renderTokens(){
+    els.tokenStrip.innerHTML=state.A.vectors.map((v,i)=>`<button class="token ${v.id===0?'space':''} ${i===state.activeIndex?'active':''}" data-i="${i}"><b>${v.id===0?'␠':escapeHtml(v.symbol)}</b><em>${v.id}</em></button>`).join('');
+    $$('.token',els.tokenStrip).forEach(btn=>btn.addEventListener('click',()=>setActive(Number(btn.dataset.i),true)));
+  }
+
+  function renderCodebook(){
+    const entries=[...state.A.huff.codes.entries()].sort((a,b)=>a[1].length-b[1].length||a[0]-b[0]);
+    els.codebook.innerHTML=entries.map(([id,code])=>`<div class="code-chip"><b>${id===0?'SPACE':symbolName(id)}</b><small> · id ${id} · f ${state.A.huff.freq.get(id)}</small><span>${code}</span></div>`).join('') || '<div class="mini">Không có token.</div>';
+    els.bitstream.textContent=state.A.huff.bitstream || '—';
+  }
+
+  function treeDepth(node){return node?1+Math.max(treeDepth(node.left),treeDepth(node.right)):0}
+  function renderTree(){
+    const root=state.A.huff.root;if(!root){els.tree.innerHTML='';return}
+    let leafCounter=0,maxDepth=treeDepth(root)-1;
+    function assign(n,d=0){
+      n._d=d;
+      if(!n.left&&!n.right){n._y=35+leafCounter++*48;return n._y}
+      const ys=[];if(n.left)ys.push(assign(n.left,d+1));if(n.right)ys.push(assign(n.right,d+1));n._y=ys.reduce((a,b)=>a+b,0)/ys.length;return n._y;
+    }
+    assign(root);
+    const width=Math.max(620,90+maxDepth*145+160),height=Math.max(250,leafCounter*48+28),xGap=(width-210)/Math.max(1,maxDepth);
+    function x(n){return 55+n._d*xGap}
+    const parts=[`<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">`];
+    function edges(n){
+      if(n.left){parts.push(`<line x1="${x(n)}" y1="${n._y}" x2="${x(n.left)}" y2="${n.left._y}" stroke="#27405f" stroke-width="1.4"/><text x="${(x(n)+x(n.left))/2-6}" y="${(n._y+n.left._y)/2-4}" fill="#55dff4" font-size="9">0</text>`);edges(n.left)}
+      if(n.right){parts.push(`<line x1="${x(n)}" y1="${n._y}" x2="${x(n.right)}" y2="${n.right._y}" stroke="#27405f" stroke-width="1.4"/><text x="${(x(n)+x(n.right))/2+3}" y="${(n._y+n.right._y)/2-4}" fill="#ffad68" font-size="9">1</text>`);edges(n.right)}
+    }
+    edges(root);
+    function nodes(n){
+      const leaf=!n.left&&!n.right;
+      if(leaf){const label=n.sym===0?'SPACE':symbolName(n.sym),code=state.A.huff.codes.get(n.sym);parts.push(`<rect x="${x(n)-28}" y="${n._y-16}" width="118" height="32" rx="7" fill="#0d1e30" stroke="#2b5270"/><text x="${x(n)-19}" y="${n._y-2}" fill="#eaf6ff" font-size="11" font-weight="800">${label}</text><text x="${x(n)+21}" y="${n._y-2}" fill="#70e7ff" font-size="9">${code}</text><text x="${x(n)-19}" y="${n._y+10}" fill="#637b97" font-size="8">f=${n.freq}</text>`)}
+      else{parts.push(`<circle cx="${x(n)}" cy="${n._y}" r="15" fill="#0b1a2b" stroke="#5b6ce7"/><text x="${x(n)}" y="${n._y+3}" fill="#b9c9e1" font-size="9" text-anchor="middle">${n.freq}</text>`)}
+      if(n.left)nodes(n.left);if(n.right)nodes(n.right);
+    }
+    nodes(root);parts.push('</svg>');els.tree.innerHTML=parts.join('');
+  }
+
+  function renderVectors(){
+    els.vectorBody.innerHTML=state.A.vectors.map(v=>`<tr><td>${v.index}</td><td>${v.symbol}</td><td>${v.id}</td><td>${format(v.thetaDeg,3)}</td><td>${format(v.thetaRad,5)}</td><td>${format(v.x,6)}</td><td>${format(v.y,6)}</td><td>${format(v.deltaDeg,3)}</td><td>${format(v.cumulativeArcDeg,3)}</td><td>${v.morse}</td><td>${v.huffman}</td></tr>`).join('');
+  }
+
+  function irObject(){
+    const A=state.A,B=state.B;
+    return {
+      schema:'CVNSS4.0-Angular-IR/1.0',generatedAt:new Date().toISOString(),
+      converter:{version:CVNSSConverter.VERSION,ruleset:CVNSSConverter.RULESET},
+      mapping:{base27:'SPACE=0; A=1..Z=26',theta:'theta_k = 2*pi*k/27',deltaDegrees:STEP_DEG},
+      sequenceA:{original:A.raw,cvnss:A.cvnss,canonicalBase27:A.canonical,base27:A.tokens,metrics:A.metrics,summaryVector:A.summary,huffmanCodebook:Object.fromEntries([...A.huff.codes].map(([id,c])=>[symbolName(id),c])),huffmanBitstream:A.huff.bitstream,vectors:A.vectors},
+      sequenceB:B?{original:B.raw,cvnss:B.cvnss,canonicalBase27:B.canonical,base27:B.tokens,metrics:B.metrics,summaryVector:B.summary}:null,
+      comparison:B?{cosineSummary:cosine(A.summary,B.summary),angularDtwSimilarity:dtwSimilarity(A.tokens,B.tokens),tokenJaccard:jaccard(A.tokens,B.tokens)}:null
+    };
+  }
+  function renderIR(){els.irPreview.textContent=JSON.stringify(irObject(),null,2)}
+
+  function renderRoundtrip(){
+    const normalized=a=>String(a||'').normalize('NFC').replace(/\s+/g,' ').trim().toLocaleLowerCase('vi-VN');
+    const ok=normalized(state.A.raw)===normalized(state.A.roundtrip);
+    els.rtBadge.className='badge '+(ok?'ok':'warn');els.rtBadge.textContent=ok?'✓ Round-trip PASS':'⚠ Round-trip khác đầu vào';
+  }
+
+  function setActive(i,scroll=false){
+    if(!state.A?.vectors.length)return;
+    state.activeIndex=Math.max(0,Math.min(i,state.A.vectors.length-1));
+    const v=state.A.vectors[state.activeIndex];
+    els.cvnssLive.textContent=state.A.cvnss;
+    els.base27Live.textContent=`${v.symbol} → ${v.id}`;
+    els.angleLive.textContent=`${format(v.thetaDeg,3)}° · ${format(v.thetaRad,5)} rad`;
+    els.coordLive.textContent=`(${format(v.x,5)}, ${format(v.y,5)})`;
+    els.morseLive.textContent=v.morse||'—';els.huffLive.textContent=v.huffman||'—';
+    els.deltaLive.textContent=(v.deltaDeg>=0?'+':'')+format(v.deltaDeg,3)+'°';
+    els.pathLive.textContent=format(v.cumulativeArcDeg,3)+'°';
+    els.morseSignal.textContent=`${v.symbol}  ${v.morse||'—'}`;
+    $$('.token',els.tokenStrip).forEach((t,idx)=>t.classList.toggle('active',idx===state.activeIndex));
+    if(scroll){$('.token.active',els.tokenStrip)?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+    drawCircle();
+  }
+
+  function analyze(){
+    stopPlayback();
+    try{
+      state.A=analyzeText(els.inputA.value);
+      state.B=els.inputB.value.trim()?analyzeText(els.inputB.value):null;
+      if(!state.A.tokens.length)throw new Error('Sau CVNSS4.0 và chuẩn hóa Base27 không còn token A–Z/SPACE nào để mô phỏng.');
+      state.activeIndex=0;
+      setStages();renderMetrics();renderCompare();renderTokens();renderCodebook();renderTree();renderVectors();renderIR();renderRoundtrip();setActive(0);
+      els.statusText.textContent=`Đã phân tích ${state.A.tokens.length} token Base27 · ${state.A.huff.bitstream.length} bit Huffman · ${state.A.vectors.length} vector IR.`;
+      pulseStage(5);setTimeout(()=>pulseStage(-1),650);
+    }catch(err){els.statusText.textContent=err.message;console.error(err)}
+  }
+
+  function resizeCanvas(){
+    const rect=els.canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+    els.canvas.width=Math.round(rect.width*dpr);els.canvas.height=Math.round(rect.height*dpr);
+    const ctx=els.canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);drawCircle();
+  }
+  function canvasGeom(){const w=els.canvas.clientWidth,h=els.canvas.clientHeight;return {w,h,cx:w*.5,cy:h*.49,r:Math.min(w*.34,h*.38)} }
+  function pointFor(id,g){const a=id*TAU/27;return {x:g.cx+g.r*Math.cos(a),y:g.cy-g.r*Math.sin(a)}}
+  function pathColor(which){return which==='A'?'#20ddff':'#8f78ff'}
+
+  function drawPath(ctx,data,g,which){
+    if(!data?.tokens.length)return;
+    const color=pathColor(which),alpha=which==='A'?.63:.38;
+    ctx.save();ctx.strokeStyle=color;ctx.lineWidth=which==='A'?2.3:1.6;ctx.globalAlpha=alpha;ctx.lineJoin='round';ctx.lineCap='round';if(which==='B')ctx.setLineDash([6,6]);
+    if(state.showChords){
+      ctx.beginPath();data.tokens.forEach((id,i)=>{const p=pointFor(id,g);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCircle(){
+    const ctx=els.canvas.getContext('2d'),g=canvasGeom();ctx.clearRect(0,0,g.w,g.h);
+    // axes
+    ctx.save();ctx.strokeStyle='#536986';ctx.lineWidth=1;ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(g.cx-g.r-50,g.cy);ctx.lineTo(g.cx+g.r+50,g.cy);ctx.moveTo(g.cx,g.cy-g.r-50);ctx.lineTo(g.cx,g.cy+g.r+50);ctx.stroke();ctx.restore();
+    // circle
+    ctx.save();ctx.strokeStyle='#5960bf';ctx.lineWidth=2;ctx.shadowColor='#303a91';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(g.cx,g.cy,g.r,0,TAU);ctx.stroke();ctx.restore();
+    // 27 rays faint
+    for(let id=0;id<27;id++){
+      const p=pointFor(id,g);ctx.strokeStyle=id===0?'rgba(255,206,111,.34)':'rgba(92,111,154,.16)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(g.cx,g.cy);ctx.lineTo(p.x,p.y);ctx.stroke();
+    }
+    if(state.showCompare&&state.B)drawPath(ctx,state.B,g,'B');
+    if(state.A)drawPath(ctx,state.A,g,'A');
+    // nodes
+    for(let id=0;id<27;id++){
+      const p=pointFor(id,g),active=state.A?.vectors[state.activeIndex]?.id===id,hover=state.hoverNode===id;
+      ctx.save();if(active){ctx.shadowColor='#16e4ff';ctx.shadowBlur=24}ctx.fillStyle=active?'#20e3ff':hover?'#c6f7ff':id===0?'#ffbf62':'#0b2133';ctx.strokeStyle=active?'#dfffff':'#567091';ctx.lineWidth=active?2:1.2;ctx.beginPath();ctx.arc(p.x,p.y,active?7:5,0,TAU);ctx.fill();ctx.stroke();ctx.restore();
+      if(state.showLabels){
+        const a=id*TAU/27,rr=g.r+22,lx=g.cx+rr*Math.cos(a),ly=g.cy-rr*Math.sin(a);
+        ctx.fillStyle=id===0?'#ffcc82':'#8da0bb';ctx.font='9px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(id===0?'␠':symbolName(id),lx,ly-4);ctx.fillStyle='#4f6583';ctx.font='7px Inter,system-ui,sans-serif';ctx.fillText(String(id),lx,ly+6);
+      }
+    }
+    // origin
+    ctx.fillStyle='#0d2337';ctx.strokeStyle='#8b9db6';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(g.cx,g.cy,5,0,TAU);ctx.fill();ctx.stroke();
+    // active vector
+    if(state.A?.vectors.length){
+      const v=state.A.vectors[state.activeIndex],p=pointFor(v.id,g);
+      ctx.save();ctx.strokeStyle='#25e4ff';ctx.lineWidth=3.2;ctx.shadowColor='#1be4ff';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(g.cx,g.cy);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();
+      // arrow head
+      const ang=Math.atan2(p.y-g.cy,p.x-g.cx),hs=13;ctx.fillStyle='#25e4ff';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-hs*Math.cos(ang-.42),p.y-hs*Math.sin(ang-.42));ctx.lineTo(p.x-hs*Math.cos(ang+.42),p.y-hs*Math.sin(ang+.42));ctx.closePath();ctx.fill();
+      ctx.fillStyle='#9bb2ce';ctx.font='10px Inter,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(`θ = ${format(v.thetaDeg,3)}°`,g.cx+10,g.cy-10);ctx.fillText(`(${format(v.x,3)}, ${format(v.y,3)})`,g.cx+10,g.cy+6);
+    }
+  }
+
+  function pointerNode(e){
+    const rect=els.canvas.getBoundingClientRect(),g=canvasGeom(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+    let best=null,bd=Infinity;for(let id=0;id<27;id++){const p=pointFor(id,g),d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=id}}
+    return bd<18?best:null;
+  }
+  els.canvas.addEventListener('pointermove',e=>{
+    state.hoverNode=pointerNode(e);drawCircle();
+    if(state.hoverNode==null){els.hoverTip.style.display='none';return}
+    const id=state.hoverNode,theta=id*STEP_DEG,a=id*TAU/27;
+    els.hoverTip.innerHTML=`<b>${id===0?'SPACE':symbolName(id)}</b> · id ${id}<br>θ = ${format(theta,3)}°<br>x=${format(Math.cos(a),4)} · y=${format(Math.sin(a),4)}`;
+    const rect=els.canvas.getBoundingClientRect();els.hoverTip.style.left=(e.clientX-rect.left+14)+'px';els.hoverTip.style.top=(e.clientY-rect.top+14)+'px';els.hoverTip.style.display='block';
+  });
+  els.canvas.addEventListener('pointerleave',()=>{state.hoverNode=null;els.hoverTip.style.display='none';drawCircle()});
+  els.canvas.addEventListener('click',e=>{
+    const id=pointerNode(e);if(id==null||!state.A)return;const idx=state.A.tokens.findIndex(x=>x===id);if(idx>=0)setActive(idx,true);
+  });
+
+  async function ensureAudio(){
+    if(!state.audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;state.audioCtx=new C()}
+    if(state.audioCtx.state==='suspended')await state.audioCtx.resume();return state.audioCtx;
+  }
+  async function beep(freq,ms){
+    const ac=await ensureAudio();if(!ac){await wait(ms);return}
+    const o=ac.createOscillator(),gain=ac.createGain();o.type='sine';o.frequency.value=freq;gain.gain.setValueAtTime(.0001,ac.currentTime);gain.gain.exponentialRampToValueAtTime(.11,ac.currentTime+.008);gain.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+ms/1000);o.connect(gain).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000+.02);await wait(ms);
+  }
+  function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+  function lamp(type,on){(type==='.'?els.lampDot:els.lampDash).classList.toggle('on',on)}
+  async function playMorse(code,id,runId){
+    const unit=75/state.speed;if(code==='/'){await wait(unit*4);return}
+    for(const mark of code){if(runId!==state.runId)return;lamp(mark,true);await beep(470+id*11,(mark==='.'?1:3)*unit);lamp(mark,false);await wait(unit)}await wait(unit*1.5);
+  }
+  async function play(){
+    if(!state.A?.vectors.length)return;if(state.playing){return}
+    state.playing=true;const runId=++state.runId;els.play.textContent='❚❚ Đang chạy';
+    for(let i=state.activeIndex;i<state.A.vectors.length;i++){
+      if(runId!==state.runId)break;setActive(i,true);pulseStage(3);await wait(70/state.speed);pulseStage(4);const v=state.A.vectors[i];await playMorse(v.morse,v.id,runId);pulseStage(5);await wait(55/state.speed);
+    }
+    if(runId===state.runId){state.playing=false;els.play.textContent='▶ Phát quỹ đạo';pulseStage(-1)}
+  }
+  function stopPlayback(){state.playing=false;state.runId++;els.play.textContent='▶ Phát quỹ đạo';lamp('.',false);lamp('-',false);pulseStage(-1)}
+
+  function download(name,text,type='application/json'){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)
+  }
+  function exportJSON(){if(state.A)download('cvnss4-angular-ir.json',JSON.stringify(irObject(),null,2))}
+  function exportCSV(){
+    if(!state.A)return;const head=['index','symbol','id','theta_deg','theta_rad','x','y','delta_deg','cumulative_arc_deg','chord','cumulative_chord','morse','huffman'];
+    const rows=state.A.vectors.map(v=>[v.index,v.symbol,v.id,v.thetaDeg,v.thetaRad,v.x,v.y,v.deltaDeg,v.cumulativeArcDeg,v.chord,v.cumulativeChord,v.morse,v.huffman]);
+    const csv=[head,...rows].map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');download('cvnss4-angular-vectors.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+  }
+
+  els.analyze.addEventListener('click',analyze);els.play.addEventListener('click',play);els.stop.addEventListener('click',stopPlayback);els.exportJson.addEventListener('click',exportJSON);els.exportCsv.addEventListener('click',exportCSV);
+  els.speed.addEventListener('input',()=>{state.speed=Number(els.speed.value);els.speedValue.textContent=state.speed.toFixed(2)+'×'});
+  els.showLabels.addEventListener('change',()=>{state.showLabels=els.showLabels.checked;drawCircle()});
+  els.showCompare.addEventListener('change',()=>{state.showCompare=els.showCompare.checked;drawCircle()});
+  els.showChords.addEventListener('change',()=>{state.showChords=els.showChords.checked;drawCircle()});
+  document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();state.playing?stopPlayback():play()}if(e.key.toLowerCase()==='r'&&e.target.tagName!=='TEXTAREA')analyze();if(e.key==='ArrowRight'&&state.A)setActive(Math.min(state.activeIndex+1,state.A.vectors.length-1),true);if(e.key==='ArrowLeft'&&state.A)setActive(Math.max(state.activeIndex-1,0),true)});
+  new ResizeObserver(resizeCanvas).observe(els.canvas);
+  window.addEventListener('resize',resizeCanvas);
+  analyze();resizeCanvas();
+})();
+
+</script>
+</body>
+</html>
